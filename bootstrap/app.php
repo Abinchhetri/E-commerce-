@@ -13,11 +13,31 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Register middleware alias
+        // Register custom middleware aliases
         $middleware->alias([
             'role' => CheckRole::class,
         ]);
+
+        // Optional: Register middleware for specific groups
+        // $middleware->web(append: [
+        //     \App\Http\Middleware\CheckRole::class,
+        // ]);
+
+        // Optional: Set priority for middleware execution
+        // $middleware->priority([
+        //     \Illuminate\Session\Middleware\StartSession::class,
+        //     \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        //     \App\Http\Middleware\Authenticate::class,
+        //     \App\Http\Middleware\CheckRole::class,
+        // ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Custom exception handling (optional)
+        // $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+        //     if ($request->is('api/*')) {
+        //         return response()->json([
+        //             'message' => 'Record not found.'
+        //         ], 404);
+        //     }
+        // });
     })->create();
