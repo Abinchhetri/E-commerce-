@@ -6,7 +6,6 @@
     <title>Register | AIBM Jobs</title>
     <link rel="icon" href="{{ asset('storage/aibm logo/Aibmjob.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-
     <style>
         :root {
             --clr-brand: #0a1929;
@@ -21,6 +20,10 @@
             --input-border-focus: #1a3a5c;
             --radius: 8px;
             --error-color: #e3342f;
+            --label-color: #6b7280;
+            --label-focus: var(--clr-brand);
+            --icon-color: #9ca3af;
+            --icon-hover: #4b5563;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -102,44 +105,66 @@
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 14px;
+            margin-bottom: 10px;
         }
 
-        .input-wrapper {
+        .input-group {
             position: relative;
-            width: 100%;
         }
 
-        .input-wrapper .input-icon {
+        .input-group input {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            border: 1px solid var(--input-border);
+            border-radius: var(--radius);
+            background: var(--input-bg);
+            font-size: 14px;
+            transition: border 0.2s;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--input-border-focus);
+            box-shadow: 0 0 0 3px rgba(26, 58, 92, 0.1);
+        }
+
+        .input-group input.error {
+            border-color: var(--error-color);
+        }
+
+        .input-group label {
+            position: absolute;
+            left: 42px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            color: var(--label-color);
+            pointer-events: none;
+            transition: all 0.2s ease;
+            background: var(--input-bg);
+            padding: 0 4px;
+        }
+
+        .input-group input:focus ~ label,
+        .input-group input:not(:placeholder-shown) ~ label {
+            top: 0;
+            font-size: 12px;
+            color: var(--label-focus);
+            font-weight: 500;
+        }
+
+        .input-group .input-icon {
             position: absolute;
             left: 14px;
             top: 50%;
             transform: translateY(-50%);
-            color: var(--text-muted);
+            color: var(--icon-color);
             width: 18px;
             height: 18px;
+            z-index: 1;
         }
 
-        .form-control {
-            background: var(--input-bg);
-            border: 1px solid var(--input-border);
-            padding: 12px 14px 12px 42px;
-            border-radius: var(--radius);
-            font-size: 14px;
-            width: 100%;
-            transition: 0.2s;
-        }
-
-        .form-control:focus {
-            border-color: var(--input-border-focus);
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(26, 58, 92, 0.1);
-        }
-
-        .form-control.error {
-            border-color: var(--error-color);
-        }
-
-        .input-wrapper .toggle-password {
+        .input-group .toggle-password {
             position: absolute;
             right: 14px;
             top: 50%;
@@ -147,33 +172,38 @@
             background: transparent;
             border: none;
             cursor: pointer;
-            color: var(--text-muted);
+            color: var(--icon-color);
             padding: 0;
             display: flex;
+            transition: color 0.2s;
         }
 
-        .input-wrapper input[type="password"] {
-            padding-right: 42px;
+        .input-group .toggle-password:hover {
+            color: var(--icon-hover);
+        }
+
+        .input-group .toggle-password svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .input-group input[type="password"] {
+            padding-right: 44px;
         }
 
         .error-message {
             color: var(--error-color);
             font-size: 12px;
             margin-top: 4px;
-            text-align: left;
             display: flex;
             align-items: center;
             gap: 5px;
         }
 
-        .form-grid .full-width-error {
-            grid-column: span 2;
-        }
-
         .form-checkbox-group {
             font-size: 12.5px;
             color: var(--text-body);
-            margin: 14px 0 5px 0;
+            margin: 14px 0 16px;
             display: flex;
             align-items: flex-start;
             gap: 6px;
@@ -182,28 +212,14 @@
         .form-checkbox-group input[type="checkbox"] {
             width: 16px;
             height: 16px;
-            cursor: pointer;
-            margin: 0;
             accent-color: var(--clr-brand);
-            flex-shrink: 0;
             margin-top: 2px;
-        }
-
-        .form-checkbox-group label {
-            margin: 0;
-            cursor: pointer;
-            user-select: none;
-            line-height: 20px;
         }
 
         .form-checkbox-group a {
             color: var(--clr-brand);
             text-decoration: none;
             font-weight: 500;
-        }
-
-        .form-checkbox-group a:hover {
-            text-decoration: underline;
         }
 
         .btn-primary {
@@ -281,17 +297,11 @@
             text-decoration: none;
         }
 
-        .form-footer-link a:hover {
-            text-decoration: underline;
-        }
-
         @media (max-width: 1000px) {
             body { flex-direction: column; overflow-y: auto; }
             .left-side { border-radius: 0; padding: 50px 30px; }
             .right-side { padding: 40px 30px; }
             .form-grid { grid-template-columns: 1fr; }
-            .form-grid > div { margin-bottom: 14px; }
-            .form-grid .full-width-error { grid-column: span 1; }
         }
     </style>
 </head>
@@ -314,90 +324,88 @@
 
         <div class="form-grid">
 
-            <!-- Name -->
-            <div>
-                <div class="input-wrapper">
-                    <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                    <input type="text" name="name" class="form-control @error('name') error @enderror" placeholder="Full Name" value="{{ old('name') }}" required autofocus>
-                </div>
-                @error('name')
-                    <div class="error-message">
-                        <svg class="icon-error" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
-                        </svg>
-                        {{ $message }}
-                    </div>
-                @enderror
+            <!-- Full Name -->
+            <div class="input-group">
+                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <input type="text" name="name" id="name" placeholder=" " value="{{ old('name') }}" required autofocus>
+                <label for="name">Full Name</label>
             </div>
+            @error('name')
+                <div class="error-message">
+                    <svg class="icon-error" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    {{ $message }}
+                </div>
+            @enderror
 
             <!-- Email -->
-            <div>
-                <div class="input-wrapper">
-                    <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                        <polyline points="22,6 12,13 2,6"></polyline>
-                    </svg>
-                    <input type="email" name="email" class="form-control @error('email') error @enderror" placeholder="Email" value="{{ old('email') }}" required>
-                </div>
-                @error('email')
-                    <div class="error-message">
-                        <svg class="icon-error" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
-                        </svg>
-                        {{ $message }}
-                    </div>
-                @enderror
+            <div class="input-group">
+                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                <input type="email" name="email" id="email" placeholder=" " value="{{ old('email') }}" required>
+                <label for="email">Email</label>
             </div>
+            @error('email')
+                <div class="error-message">
+                    <svg class="icon-error" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    {{ $message }}
+                </div>
+            @enderror
 
             <!-- Password -->
-            <div>
-                <div class="input-wrapper">
-                    <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            <div class="input-group">
+                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <input type="password" name="password" id="password" placeholder=" " required>
+                <label for="password">Password</label>
+                <button type="button" class="toggle-password" title="Show password">
+                    <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
                     </svg>
-                    <input type="password" name="password" id="password" class="form-control @error('password') error @enderror" placeholder="Password" required>
-                    <button type="button" class="toggle-password">
-                        <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>
-                        </svg>
-                        <svg class="icon-eye-off" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                            <line x1="1" y1="1" x2="23" y2="23"></line>
-                        </svg>
-                    </button>
-                </div>
-                @error('password')
-                    <div class="error-message">
-                        <svg class="icon-error" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
-                        </svg>
-                        {{ $message }}
-                    </div>
-                @enderror
+                    <svg class="icon-eye-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                </button>
             </div>
+            @error('password')
+                <div class="error-message">
+                    <svg class="icon-error" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    {{ $message }}
+                </div>
+            @enderror
 
             <!-- Confirm Password -->
-            <div>
-                <div class="input-wrapper">
-                    <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            <div class="input-group">
+                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <input type="password" name="password_confirmation" id="password_confirmation" placeholder=" " required>
+                <label for="password_confirmation">Confirm Password</label>
+                <button type="button" class="toggle-password" title="Show password">
+                    <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
                     </svg>
-                    <input type="password" name="password_confirmation" id="password_confirmation" class="form-control" placeholder="Confirm Password" required>
-                    <button type="button" class="toggle-password">
-                        <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>
-                        </svg>
-                        <svg class="icon-eye-off" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                            <line x1="1" y1="1" x2="23" y2="23"></line>
-                        </svg>
-                    </button>
-                </div>
+                    <svg class="icon-eye-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                </button>
             </div>
         </div>
 
@@ -413,7 +421,7 @@
         <!-- Submit -->
         <button type="submit" class="btn-primary">Sign Up</button>
 
-        <!-- Social Login -->
+        <!-- Social -->
         <div class="social-section">or Register with</div>
         <div class="social-icons">
             <a href="{{ route('auth.google') }}" title="Register with Google">
@@ -426,7 +434,6 @@
             </a>
         </div>
 
-        <!-- Login Link -->
         <div class="form-footer-link">
             Already have an account? <a href="{{ route('login') }}">Login</a>
         </div>
@@ -434,18 +441,13 @@
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.toggle-password').forEach(button => {
-            button.addEventListener('click', function () {
-                const input = this.closest('.input-wrapper').querySelector('input');
-                const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
-                input.setAttribute('type', type);
-
-                const eye = this.querySelector('.icon-eye');
-                const eyeOff = this.querySelector('.icon-eye-off');
-                eye.style.display = type === 'password' ? 'block' : 'none';
-                eyeOff.style.display = type === 'password' ? 'none' : 'block';
-            });
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const input = this.parentElement.querySelector('input');
+            const isPassword = input.getAttribute('type') === 'password';
+            input.setAttribute('type', isPassword ? 'text' : 'password');
+            this.querySelector('.icon-eye').style.display = isPassword ? 'none' : 'block';
+            this.querySelector('.icon-eye-off').style.display = isPassword ? 'block' : 'none';
         });
     });
 </script>
