@@ -1,7 +1,7 @@
 <?php
-// routes/web.php
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
@@ -14,35 +14,36 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Public Routes
+| PUBLIC ROUTES
 |--------------------------------------------------------------------------
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('guestdashboard');
 })->name('home');
 
-// Product browsing (public)
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
 
-// Category browsing (public)
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
 
+Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('auth.google');
+Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
+
 /*
 |--------------------------------------------------------------------------
-| Authenticated User Routes (Both Admin & User)
+| AUTHENTICATED ROUTES
 |--------------------------------------------------------------------------
 */
 
 Route::middleware('auth')->group(function () {
-    // Profile Management
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Cart Routes
+    // CART
     Route::prefix('cart')->name('cart.')->group(function () {
         Route::get('/', [CartController::class, 'index'])->name('index');
         Route::post('/add/{product}', [CartController::class, 'add'])->name('add');
@@ -51,27 +52,30 @@ Route::middleware('auth')->group(function () {
         Route::delete('/', [CartController::class, 'clear'])->name('clear');
     });
 
-    // Wishlist Routes
+    // WISHLIST
     Route::prefix('wishlist')->name('wishlist.')->group(function () {
         Route::get('/', [WishlistController::class, 'index'])->name('index');
         Route::post('/toggle/{product}', [WishlistController::class, 'toggle'])->name('toggle');
     });
 
-    // Review Routes
+    // REVIEWS
     Route::post('/products/{product}/review', [ReviewController::class, 'store'])->name('reviews.store');
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+
+    // LOGOUT ROUTE — ADD THIS
+    Route::post('/logout', [App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'destroy'])
+        ->name('logout');
 });
 
 /*
 |--------------------------------------------------------------------------
-| User Dashboard Routes (Role: user)
+| USER DASHBOARD
 |--------------------------------------------------------------------------
 */
 
 Route::middleware(['auth', 'role:user'])->group(function () {
-    Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('user.dashboard');
 
-    // User Orders
     Route::prefix('orders')->name('orders.')->group(function () {
         Route::get('/', [OrderController::class, 'index'])->name('index');
         Route::get('/{order}', [OrderController::class, 'show'])->name('show');
@@ -82,32 +86,22 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Admin Routes (Role: admin)
+| ADMIN DASHBOARD
 |--------------------------------------------------------------------------
 */
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-
-    // Admin Dashboard
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    // Product Management
     Route::resource('products', ProductController::class)->except(['show']);
-
-    // Category Management
     Route::resource('categories', CategoryController::class);
 
-    // Brand Management (if you have BrandController)
-    // Route::resource('brands', BrandController::class);
-
-    // Order Management
     Route::prefix('orders')->name('orders.')->group(function () {
         Route::get('/', [OrderController::class, 'adminIndex'])->name('index');
         Route::get('/{order}', [OrderController::class, 'adminShow'])->name('show');
         Route::patch('/{order}/status', [OrderController::class, 'updateStatus'])->name('status');
     });
 
-    // User Management
     Route::prefix('users')->name('users.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('index');
         Route::get('/{user}', [\App\Http\Controllers\Admin\UserController::class, 'show'])->name('show');
@@ -115,19 +109,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::delete('/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('destroy');
     });
 
-    // Review Management
     Route::prefix('reviews')->name('reviews.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\ReviewController::class, 'index'])->name('index');
         Route::patch('/{review}/approve', [\App\Http\Controllers\Admin\ReviewController::class, 'approve'])->name('approve');
         Route::delete('/{review}', [\App\Http\Controllers\Admin\ReviewController::class, 'destroy'])->name('destroy');
     });
-
 });
 
 /*
 |--------------------------------------------------------------------------
-| Authentication Routes
+| AUTH ROUTES
 |--------------------------------------------------------------------------
 */
-
 require __DIR__.'/auth.php';
